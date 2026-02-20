@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Directory</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Segoe UI",sans-serif;
+}
+body{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:
+radial-gradient(circle at 10% 20%,#667eea,transparent 40%),
+radial-gradient(circle at 90% 80%,#f093fb,transparent 40%),
+#020617;
+color:white;
+}
+.app{
+width:1000px;
+max-width:95%;
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.2);
+box-shadow:0 0 60px rgba(102,126,234,0.5);
+animation:fade 0.6s ease;
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+font-weight:600;
+}
+.row{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-bottom:20px;
+justify-content:center;
+}
+
+input,select{
+padding:10px 14px;
+border-radius:10px;
+border:1px solid rgba(255,255,255,0.25);
+background:rgba(255,255,255,0.12);
+color:white;
+outline:none;
+transition:0.3s;
+}
+
+input::placeholder{color:#ddd;}
+
+input:focus,select:focus{
+border-color:#8b5cf6;
+box-shadow:0 0 10px #8b5cf6;
+}
+button{
+padding:10px 16px;
+border:none;
+border-radius:10px;
+background:linear-gradient(45deg,#ff9966,#ff5e62);
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:translateY(-2px) scale(1.03);
+box-shadow:0 5px 20px #ff5e62;
+}
+
+#list{
+list-style:none;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+#list li{
+padding:15px;
+border-radius:12px;
+background:rgba(255,255,255,0.12);
+border:1px solid rgba(255,255,255,0.25);
+display:flex;
+justify-content:space-between;
+align-items:center;
+transition:0.3s;
+}
+
+#list li:hover{
+transform:scale(1.01);
+box-shadow:0 0 25px rgba(255,255,255,0.2);
+}
+
+.badge{
+padding:6px 12px;
+border-radius:20px;
+background:linear-gradient(45deg,#22c55e,#06b6d4);
+font-size:12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+<h2>Students Search System</h2>
+
+<div class="row">
+<input id="searchName" placeholder="Search by name">
+<input id="searchSurname" placeholder="Search by surname">
+<input id="searchAge" type="number" placeholder="Search by age">
+
+<select id="course">
+<option value="all">All courses</option>
+<option value="1">1 course</option>
+<option value="2">2 course</option>
+<option value="3">3 course</option>
+</select>
+
+<select id="city">
+<option value="all">All cities</option>
+</select>
+
+<select id="sort">
+<option value="none">No sorting</option>
+<option value="az">A → Z</option>
+<option value="za">Z → A</option>
+</select>
+
+<button id="reset">Reset</button>
+</div>
+
+<ul id="list"></ul>
+</div>
+
+<script>
+const students = [
+{ name:"Ayan", surname:"Nurzhan", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Merey", surname:"Alim", age:20, course:2, city:"Almaty", university:"KazNU" },
+{ name:"Sanzhar", surname:"Tore", age:18, course:1, city:"Astana", university:"AITU" },
+{ name:"Kamila", surname:"Erkin", age:21, course:3, city:"Shymkent", university:"SDU" },
+{ name:"Dias", surname:"Rysbek", age:20, course:2, city:"Aktobe", university:"KBTU" },
+
+{ name:"Amina", surname:"Zhapar", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Arsen", surname:"Kudaibergen", age:22, course:3, city:"Almaty", university:"KazNU" },
+{ name:"Madina", surname:"Sapar", age:20, course:2, city:"Astana", university:"AITU" },
+{ name:"Alikhan", surname:"Baitas", age:18, course:1, city:"Shymkent", university:"SDU" },
+{ name:"Tomiris", surname:"Kasen", age:19, course:1, city:"Aktobe", university:"KBTU" },
+
+{ name:"Nurali", surname:"Serzhan", age:21, course:3, city:"Taraz", university:"TarSU" },
+{ name:"Dana", surname:"Mukhtar", age:20, course:2, city:"Almaty", university:"KazNU" },
+{ name:"Islam", surname:"Oraz", age:22, course:3, city:"Astana", university:"AITU" },
+{ name:"Aruzhan", surname:"Nurlan", age:19, course:1, city:"Shymkent", university:"SDU" },
+{ name:"Ramazan", surname:"Daulet", age:20, course:2, city:"Aktobe", university:"KBTU" },
+
+{ name:"Sabina", surname:"Zhanybek", age:18, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Adil", surname:"Kairatuly", age:21, course:3, city:"Almaty", university:"KazNU" },
+{ name:"Zarina", surname:"Abilkhan", age:19, course:1, city:"Astana", university:"AITU" },
+{ name:"Bekzat", surname:"Tulegen", age:22, course:3, city:"Shymkent", university:"SDU" },
+{ name:"Malika", surname:"Suleimen", age:20, course:2, city:"Aktobe", university:"KBTU" },
+
+{ name:"Yerkebulan", surname:"Askar", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Indira", surname:"Rakhim", age:21, course:3, city:"Almaty", university:"KazNU" },
+{ name:"Dias", surname:"Akhmet", age:20, course:2, city:"Astana", university:"AITU" },
+{ name:"Aigerim", surname:"Samat", age:18, course:1, city:"Shymkent", university:"SDU" },
+{ name:"Nursultan", surname:"Bek", age:22, course:3, city:"Aktobe", university:"KBTU" },
+
+{ name:"Karina", surname:"Zholdas", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Azamat", surname:"Temir", age:20, course:2, city:"Almaty", university:"KazNU" },
+{ name:"Aliya", surname:"Yessim", age:18, course:1, city:"Astana", university:"AITU" },
+{ name:"Rustem", surname:"Kaliyev", age:21, course:3, city:"Shymkent", university:"SDU" },
+{ name:"Laura", surname:"Madi", age:20, course:2, city:"Aktobe", university:"KBTU" },
+
+{ name:"Daniyar", surname:"Ospan", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Saltanat", surname:"Aben", age:22, course:3, city:"Almaty", university:"KazNU" },
+{ name:"Marat", surname:"Kasenov", age:20, course:2, city:"Astana", university:"AITU" },
+{ name:"Gulnaz", surname:"Ryskul", age:18, course:1, city:"Shymkent", university:"SDU" },
+{ name:"Timur", surname:"Adil", age:21, course:3, city:"Aktobe", university:"KBTU" },
+
+{ name:"Ainur", surname:"Serik", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Dias", surname:"Kenzhe", age:20, course:2, city:"Almaty", university:"KazNU" },
+{ name:"Zhandos", surname:"Tursyn", age:22, course:3, city:"Astana", university:"AITU" },
+{ name:"Aruzhan", surname:"Bekova", age:18, course:1, city:"Shymkent", university:"SDU" },
+{ name:"Yasin", surname:"Murat", age:21, course:3, city:"Aktobe", university:"KBTU" },
+
+{ name:"Madina", surname:"Erbol", age:19, course:1, city:"Taraz", university:"TarSU" },
+{ name:"Askhat", surname:"Nazar", age:20, course:2, city:"Almaty", university:"KazNU" },
+{ name:"Kausar", surname:"Iman", age:18, course:1, city:"Astana", university:"AITU" },
+{ name:"Bauyrzhan", surname:"Sadyk", age:22, course:3, city:"Shymkent", university:"SDU" },
+{ name:"Altynay", surname:"Zhaksy", age:20, course:2, city:"Aktobe", university:"KBTU" }
+];
+
+const list=document.querySelector("#list");
+const searchName=document.querySelector("#searchName");
+const searchSurname=document.querySelector("#searchSurname");
+const searchAge=document.querySelector("#searchAge");
+const courseSelect=document.querySelector("#course");
+const citySelect=document.querySelector("#city");
+const sortSelect=document.querySelector("#sort");
+const resetBtn=document.querySelector("#reset");
+
+
+function fillCities(){
+const unique=[...new Set(students.map(s=>s.city))];
+unique.forEach(c=>{
+citySelect.innerHTML+=`<option value="${c}">${c}</option>`;
+});
+}
+
+
+function render(arr){
+list.innerHTML="";
+arr.forEach(s=>{
+list.innerHTML+=`
+<li>
+<div>
+<strong>${s.name} ${s.surname}</strong><br>
+<small>Age: ${s.age}</small><br>
+<small>${s.city} • ${s.university}</small>
+</div>
+<span class="badge">Course ${s.course}</span>
+</li>`;
+});
+}
+
+function applyAll(){
+let result=students;
+
+if(searchName.value)
+result=result.filter(s=>s.name.toLowerCase().includes(searchName.value.toLowerCase()));
+
+if(searchSurname.value)
+result=result.filter(s=>s.surname.toLowerCase().includes(searchSurname.value.toLowerCase()));
+
+if(searchAge.value)
+result=result.filter(s=>s.age===Number(searchAge.value));
+
+if(courseSelect.value!=="all")
+result=result.filter(s=>s.course===Number(courseSelect.value));
+
+if(citySelect.value!=="all")
+result=result.filter(s=>s.city===citySelect.value);
+
+if(sortSelect.value==="az")
+result=[...result].sort((a,b)=>a.name.localeCompare(b.name));
+
+if(sortSelect.value==="za")
+result=[...result].sort((a,b)=>b.name.localeCompare(a.name));
+
+render(result);
+}
+
+searchName.addEventListener("input",applyAll);
+searchSurname.addEventListener("input",applyAll);
+searchAge.addEventListener("input",applyAll);
+courseSelect.addEventListener("change",applyAll);
+citySelect.addEventListener("change",applyAll);
+sortSelect.addEventListener("change",applyAll);
+
+resetBtn.addEventListener("click",()=>{
+searchName.value="";
+searchSurname.value="";
+searchAge.value="";
+courseSelect.value="all";
+citySelect.value="all";
+sortSelect.value="none";
+render(students);
+});
+
+
+fillCities();
+render(students);
+</script>
+
+</body>
+</html>
